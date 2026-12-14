@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="lo" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ລະບົບຕິດຕາມການອອກກຳລັງກາຍ ແລະ ແຄລໍຣີ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-area">
+        <div class="brand-icon">🌿</div>
+        <div>
+          <h1>ລະບົບຕິດຕາມການອອກກຳລັງກາຍ ແລະ ແຄລໍຣີ</h1>
+          <p class="subtitle">ບັນທຶກການກິນອາຫານ ແລະ ການເຜົາຜານພະລັງງານປະຈຳວັນ</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-theme" id="themeToggleBtn" onclick="toggleTheme()">
+          <span id="themeIcon">☀️</span>
+          <span id="themeText">ໂໝດກາງເວັນ</span>
+        </button>
+        <button type="button" class="btn btn-food" onclick="openModal('food')">+ ບັນທຶກອາຫານ</button>
+        <button type="button" class="btn btn-workout" onclick="openModal('workout')">+ ອອກກຳລັງກາຍ</button>
+        <button type="button" class="btn btn-export" onclick="exportCSV()">📥 Export CSV</button>
+      </div>
+    </header>
+
+    <!-- Summary Cards -->
+    <section class="summary-grid">
+      <div class="card stat-card border-green">
+        <span class="stat-label">ແຄລໍຣີທີ່ຮັບເຂົ້າ (ອາຫານ)</span>
+        <h2 class="stat-value text-green" id="totalIntake">0 kcal</h2>
+      </div>
+      <div class="card stat-card border-orange">
+        <span class="stat-label">ແຄລໍຣີທີ່ເຜົາຜານ (ກິລາ)</span>
+        <h2 class="stat-value text-orange" id="totalBurned">0 kcal</h2>
+      </div>
+      <div class="card stat-card border-blue">
+        <span class="stat-label">ຄ່າສຸດທິ (Net Calories)</span>
+        <h2 class="stat-value text-blue" id="netCalories">0 kcal</h2>
+      </div>
+    </section>
+
+    <!-- Progress Bar & Smart Insights -->
+    <section class="middle-grid">
+      <div class="card">
+        <div class="card-header">
+          <h3>🎯 ເປົ້າໝາຍແຄລໍຣີປະຈຳວັນ</h3>
+          <button type="button" class="btn-small" onclick="openGoalModal()">⚙️ ຕັ້ງຄ່າເປົ້າໝາຍ</button>
+        </div>
+        <div class="goal-info">
+          <span>ຮັບເຂົ້າ: <strong id="goalIntakeText">0 kcal</strong></span>
+          <span>ເປົ້າໝາຍ: <strong id="dailyGoalText">2,000 kcal</strong></span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <p class="goal-status" id="goalStatusText">ຍັງເຫຼືອ 2,000 kcal ຈຶ່ງຈະຮອດເປົ້າໝາຍ</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>💡 Smart Insights (ວິເຄາະອັດຕະໂນມັດ)</h3>
+        </div>
+        <div class="insights-list">
+          <div class="insight-item">
+            <span class="insight-badge orange">🔥 ກິລາທີ່ເຜົາຜານຫຼາຍສຸດ</span>
+            <p id="topWorkoutInsight">ຍັງບໍ່ມີຂໍ້ມູນ</p>
+          </div>
+          <div class="insight-item">
+            <span class="insight-badge green">🍽️ ອາຫານພະລັງງານສູງສຸດ</span>
+            <p id="topFoodInsight">ຍັງບໍ່ມີຂໍ້ມູນ</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts & Recent History -->
+    <section class="bottom-grid">
+      <div class="card">
+        <div class="card-header">
+          <h3>📊 ການວິເຄາະຂໍ້ມູນ (Data Visualization)</h3>
+          <span class="hint-text">ເລື່ອນເມົ້າແນໃສ່ແທ່ງເພື່ອເບິ່ງວັນທີ ແລະ ເວລາ</span>
+        </div>
+        <div class="charts-wrapper">
+          <div class="chart-box">
+            <h4>ກຣາຟລາຍການອາຫານ ແລະ ກິດຈະກຳ (kcal)</h4>
+            <div class="canvas-holder-wide">
+              <canvas id="weeklyChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-box">
+            <h4>ສັດສ່ວນ ຮັບເຂົ້າ vs ເຜົາຜານ</h4>
+            <div class="canvas-holder-donut">
+              <canvas id="ratioChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>📋 ປະຫວັດລາຍການລ່າສຸດ</h3>
+          <select id="filterType" class="filter-select" onchange="renderAll()">
+            <option value="all">ທັງໝົດ</option>
+            <option value="food">ອາຫານ (ຮັບເຂົ້າ)</option>
+            <option value="workout">ກິລາ (ເຜົາຜານ)</option>
+          </select>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ວັນທີ &amp; ເວລາ</th>
+                <th>ລາຍການ</th>
+                <th>ພະລັງງານ</th>
+                <th>ສະຖານະ</th>
+                <th>ຈັດການ</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal ບັນທຶກຂໍ້ມູນ -->
+  <div class="modal-overlay" id="entryModal">
+    <div class="modal-box">
+      <h3 id="modalTitle">ບັນທຶກລາຍການ</h3>
+      <form id="entryForm">
+        <input type="hidden" id="entryType">
+        <div class="form-group">
+          <label>ຊື່ລາຍການ (ເຊັ່ນ: ເຂົ້າຜັດໄກ່, ແລ່ນ 30 ນາທີ)</label>
+          <input type="text" id="entryName" required placeholder="ປ້ອນຊື່ລາຍການທີ່ຈະໃຫ້ໂຊໃນກຣາຟ...">
+        </div>
+        <div class="form-group">
+          <label>ຈຳນວນແຄລໍຣີ (kcal)</label>
+          <input type="number" id="entryCalories" required min="1" placeholder="ເຊັ່ນ: 350">
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>ວັນທີ</label>
+            <input type="date" id="entryDate" required>
+          </div>
+          <div class="form-group">
+            <label>ເວລາ</label>
+            <input type="time" id="entryTime" required>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-cancel" onclick="closeModal('entryModal')">ຍົກເລີກ</button>
+          <button type="submit" class="btn btn-save">ບັນທຶກ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal ຕັ້ງຄ່າເປົ້າໝາຍ -->
+  <div class="modal-overlay" id="goalModal">
+    <div class="modal-box">
+      <h3>⚙️ ຕັ້ງຄ່າເປົ້າໝາຍແຄລໍຣີປະຈຳວັນ</h3>
+      <form id="goalForm">
+        <div class="form-group">
+          <label>ເປົ້າໝາຍແຄລໍຣີ (kcal / ມື້)</label>
+          <input type="number" id="goalInput" required min="500" max="10000">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-cancel" onclick="closeModal('goalModal')">ຍົກເລີກ</button>
+          <button type="submit" class="btn btn-save">ບັນທຶກເປົ້າໝາຍ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
